@@ -36,13 +36,15 @@ async def health() -> dict:
     return {"status": "ok", "active_sessions": registry.active_count}
 
 
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+
+app.mount("/static", StaticFiles(directory="frontend/src"), name="static")
+
+
 @app.get("/")
-async def index() -> HTMLResponse:
-    # Minimal browser client placeholder.
-    return HTMLResponse(
-        "<html><body><h1>ai-voice-agent</h1>"
-        "<p>Connect a WebSocket client to /ws?session_id=...</p></body></html>"
-    )
+async def index() -> FileResponse:
+    return FileResponse("frontend/src/index.html")
 
 
 @app.websocket("/ws")
