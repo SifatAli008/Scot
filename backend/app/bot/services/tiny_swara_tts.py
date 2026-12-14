@@ -70,6 +70,8 @@ from dataclasses import dataclass
 @dataclass
 class TinySwaraTTSSettings(TTSSettings):
     voice: str | None = None
+    model: str | None = None
+    language: str | None = None
     speed: float = 1.0
     pitch_shift: float = 0.0
     pitch_range: float = 1.0
