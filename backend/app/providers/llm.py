@@ -28,6 +28,7 @@ class LocalOllamaLLM(LLMProvider):
                 model=settings.ollama_model,
                 system_instruction=system_prompt,
                 temperature=settings.ollama_temperature,
+                extra={"think": False},
             ),
             **kwargs,
         )

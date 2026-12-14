@@ -59,7 +59,6 @@ class TurnRecorder(FrameProcessor):
         await super().process_frame(frame, direction)
 
         if isinstance(frame, LLMFullResponseEndFrame):
-            self._turn_start = time.perf_counter()
             user_text = ""
             assistant_text = ""
             try:
@@ -83,6 +82,10 @@ class TurnRecorder(FrameProcessor):
                 await self._on_turn(user_text, assistant_text, language, timings)
             except Exception as e:  # noqa: BLE001
                 logger.exception("Failed to persist turn: %s", e)
+            finally:
+                # Reset per-turn state so values do not leak into the next turn.
+                self._timings.clear()
+                self._turn_start = time.perf_counter()
 
         await self.push_frame(frame, direction)
 
