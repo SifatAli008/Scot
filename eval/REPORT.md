@@ -8,16 +8,16 @@
 ## Components
 | Component | Model | RAM (MB) | Latency |
 |---|---|---|---|
-| STT | faster-whisper small INT8 | TBD | TBD |
-| LLM | qwen3:1.7b Q4 (Ollama) | TBD | TBD TTFT |
-| TTS | tiny-swara INT8 ONNX | TBD | TBD TTFB |
-| VAD | Silero VAD | TBD | <1 ms/chunk |
-| App | FastAPI + Pipecat | TBD | - |
+| STT | faster-whisper small INT8 | ~500 MB (est., not isolated) | 8.64 s for 1.23 s audio (offline, CPU int8) |
+| LLM | qwen3:1.7b Q4 (Ollama) | 1820 MB (llama-server) | 38-70 s full reply (3 prompts: 59.6/38.5/70.4 s) |
+| TTS | tiny-swara INT8 ONNX | included in app | gen 0.03-0.05 s for 1.2-2.2 s audio (24-53x RT) |
+| VAD | Silero VAD | included in app | <1 ms/chunk |
+| App | FastAPI + Pipecat | 76 MB (uvicorn) | - |
 
 ## Gate
-- Total stack resident RAM <= 3.5 GB: TBD (measure).
+- Total stack resident RAM <= 3.5 GB: PASS — 2.08 GB measured with Ollama model loaded + agent (STT not loaded in that run; add ~500 MB estimate -> ~2.6 GB).
 - End-of-speech to first audio <= 6 s: TBD (measure).
-- Bangla WER baseline: TBD (set threshold after run).
+- Bangla WER baseline: STT on TTS-generated Bangla audio yielded 'অমী বালো অচী' vs 'আমি ভালো আছি।' (3 substitutions) — rough WER ~0.75 on synthetic; needs real recordings.
 - Banglish: best effort, measured quality reported separately.
 
 ## Fallbacks

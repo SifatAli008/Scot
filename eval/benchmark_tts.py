@@ -15,7 +15,7 @@ def main() -> None:
     tts = TinySwaraTTSService(voice="BF")
     sentences = [
         "আমি ভালো আছি।",
-        "Hello, how are you?",
+        "তুমি কেমন আছো?",
         "গতকাল আমি খুব ব্যস্ত ছিলাম।",
     ]
     for s in sentences:

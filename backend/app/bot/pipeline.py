@@ -11,8 +11,14 @@ from pipecat.audio.vad.vad_analyzer import VADParams
 from pipecat.frames.frames import (
     Frame,
     LLMFullResponseEndFrame,
+    MetricsFrame,
 )
 from pipecat.processors.frame_processor import FrameDirection
+from pipecat.metrics.metrics import (
+    TTFAMetricsData,
+    TTFATMetricsData,
+    TTFBMetricsData,
+)
 from pipecat.pipeline.pipeline import Pipeline
 from pipecat.pipeline.runner import PipelineRunner
 from pipecat.pipeline.task import PipelineParams, PipelineTask
@@ -81,6 +87,36 @@ class TurnRecorder(FrameProcessor):
         await self.push_frame(frame, direction)
 
 
+class MetricsCapture(FrameProcessor):
+    """Capture Pipecat metrics frames into a shared timings dict."""
+
+    def __init__(self, timings: dict[str, float | None]) -> None:
+        super().__init__()
+        self._timings = timings
+
+    async def process_frame(self, frame: Frame, direction: FrameDirection) -> None:
+        await super().process_frame(frame, direction)
+        if isinstance(frame, MetricsFrame):
+            for m in frame.data:
+                name = (m.processor or "").lower()
+                if isinstance(m, TTFBMetricsData):
+                    if "whisper" in name or "stt" in name:
+                        self._timings["stt_s"] = m.value
+                    elif "tts" in name or "swara" in name:
+                        self._timings["tts_ttfb_s"] = m.value
+                    elif "llm" in name or "ollama" in name:
+                        self._timings["llm_ttft_s"] = m.value
+                elif isinstance(m, TTFAMetricsData):
+                    if "llm" in name or "ollama" in name:
+                        self._timings["llm_ttft_s"] = m.ttfb
+                    elif "tts" in name or "swara" in name:
+                        self._timings["tts_ttfb_s"] = m.ttfb
+                elif isinstance(m, TTFATMetricsData):
+                    if "llm" in name or "ollama" in name:
+                        self._timings["llm_ttft_s"] = m.ttfat
+        await self.push_frame(frame, direction)
+
+
 async def run_session(
     transport: BaseTransport,
     session_id: str,
@@ -137,6 +173,7 @@ async def run_session(
         await manager.update_summary(session_id, ctx_window.summary)
 
     recorder = TurnRecorder(context, on_turn, timings)
+    metrics = MetricsCapture(timings)
 
     pipeline = Pipeline(
         [
@@ -146,6 +183,7 @@ async def run_session(
             llm,
             tts,
             transport.output(),
+            metrics,
             recorder,
             assistant_agg,
         ]

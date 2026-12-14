@@ -65,6 +65,9 @@ def _ensure_frontend(root: Path) -> Any:
     return frontend
 
 
+from dataclasses import dataclass
+
+@dataclass
 class TinySwaraTTSSettings(TTSSettings):
     voice: str | None = None
     speed: float = 1.0
