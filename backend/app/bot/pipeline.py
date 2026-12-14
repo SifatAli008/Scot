@@ -201,6 +201,8 @@ async def run_session(
             allow_interruptions=True,
             enable_metrics=True,
         ),
+        idle_timeout_secs=600.0,
+        cancel_on_idle_timeout=False,
     )
 
     runner = PipelineRunner()
